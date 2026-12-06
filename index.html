@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mycelium Carillon — Magical Mushroom Forest Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="game-stage" aria-label="Mycelium Carillon Game Window">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- In-Game HUD -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-badge level-badge">
+            <span id="hudLevelTag" class="tag-pill">Level 1</span>
+            <span id="hudLevelName" class="level-title">The Whispering Woods</span>
+          </div>
+          <div class="hud-row">
+            <div id="hudLives" class="lives-bar" aria-label="Lives"></div>
+            <div id="hudCheckpoint" class="checkpoint-pill" title="Checkpoint status">
+              <span class="dot"></span>
+              <span id="hudCheckpointText">Start</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-stat">
+            <span class="stat-label">Spores</span>
+            <span id="hudSpores" class="stat-value">0 / 10</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">Score</span>
+            <span id="hudScore" class="stat-value">0</span>
+          </div>
+          <div id="hudBells" class="bells-tracker" title="Ancient Carillon Bells">
+            <span class="bell-pip" data-bell="0" title="Bell 1: Whispering Woods">🔔</span>
+            <span class="bell-pip" data-bell="1" title="Bell 2: Fungal Caves">🔔</span>
+            <span class="bell-pip" data-bell="2" title="Bell 3: Toxic Swamp">🔔</span>
+            <span class="bell-pip" data-bell="3" title="Bell 4: Ancient Bell Tower">🔔</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btnAudio" class="icon-btn" type="button" title="Toggle Sound & Music">🔊</button>
+          <button id="btnPause" class="icon-btn" type="button" title="Pause Game (Esc)">⏸</button>
+        </div>
+      </header>
+
+      <!-- Boss Health Bar -->
+      <div id="bossBar" class="boss-bar hidden" aria-live="polite">
+        <div class="boss-bar-header">
+          <span id="bossName">Giant Mushroom Creature</span>
+          <span id="bossHpText">3 / 3</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="bossHpFill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Contextual Interaction / Hint Banner -->
+      <div id="promptToast" class="prompt-toast hidden"></div>
+
+      <!-- Start Menu Overlay -->
+      <section id="startMenu" class="overlay active">
+        <div class="menu-card start-card">
+          <div class="menu-emblem">
+            <img src="assets/player/forest-guardian.svg" alt="Forest Guardian" class="pixel-icon" />
+            <img src="assets/mushrooms/carillon-bell.svg" alt="Carillon Bell" class="pixel-icon" />
+            <img src="assets/mushrooms/magical-spore.svg" alt="Magical Spore" class="pixel-icon" />
+          </div>
+          <p class="eyebrow">A Bioluminescent 2D Forest Adventure</p>
+          <h1 class="game-title">Mycelium Carillon</h1>
+          <p class="story-blurb">
+            The four ancient Carillon bells have fallen silent, and the mushroom forest is fading.
+            Guide the Forest Guardian across four perilous realms, gather magical spores, defeat each
+            realm's guardian, and awaken every bell to restore the forest's song.
+          </p>
+
+          <div class="menu-actions">
+            <button id="btnStartGame" class="btn btn-primary" type="button">Start Adventure</button>
+            <button id="btnOpenLevels" class="btn btn-secondary" type="button">Select Level</button>
+            <button id="btnOpenControls" class="btn btn-ghost" type="button">How to Play</button>
+          </div>
+
+          <div id="levelSelectPanel" class="sub-panel hidden">
+            <h3>Choose a Realm</h3>
+            <div class="level-grid">
+              <button class="level-choice" data-level="0" type="button">
+                <span class="lc-num">Level 1 • Easy</span>
+                <strong>The Whispering Woods</strong>
+                <small>10 Spores • Giant Mushroom</small>
+              </button>
+              <button class="level-choice" data-level="1" type="button">
+                <span class="lc-num">Level 2 • Medium</span>
+                <strong>The Fungal Caves</strong>
+                <small>15 Spores • Cave Spider</small>
+              </button>
+              <button class="level-choice" data-level="2" type="button">
+                <span class="lc-num">Level 3 • Hard</span>
+                <strong>The Toxic Swamp</strong>
+                <small>20 Spores • Swamp Monster</small>
+              </button>
+              <button class="level-choice" data-level="3" type="button">
+                <span class="lc-num">Level 4 • Final</span>
+                <strong>The Ancient Bell Tower</strong>
+                <small>25 Spores • Dark Guardian</small>
+              </button>
+            </div>
+          </div>
+
+          <div id="controlsPanel" class="sub-panel hidden">
+            <h3>Guardian Guide</h3>
+            <div class="guide-grid">
+              <div><kbd>A</kbd> / <kbd>←</kbd> Move Left</div>
+              <div><kbd>D</kbd> / <kbd>→</kbd> Move Right</div>
+              <div><kbd>Space</kbd> Jump (Hold for higher jump)</div>
+              <div><kbd>E</kbd> Ring Bell / Activate Rune</div>
+              <div><kbd>Esc</kbd> Pause / Resume</div>
+              <div><strong>Bosses:</strong> Jump onto their glowing crown when vulnerable!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Intro Card -->
+      <section id="levelIntro" class="overlay">
+        <div class="menu-card compact-card">
+          <span id="introDifficulty" class="tag-pill">Easy</span>
+          <h2 id="introTitle">Level 1 – The Whispering Woods</h2>
+          <p id="introStory" class="story-blurb"></p>
+          <ul id="introObjectives" class="objectives-list"></ul>
+          <button id="btnBeginLevel" class="btn btn-primary" type="button">Enter Realm</button>
+        </div>
+      </section>
+
+      <!-- Pause Menu -->
+      <section id="pauseMenu" class="overlay">
+        <div class="menu-card compact-card">
+          <p class="eyebrow">Journey Paused</p>
+          <h2>Take a Breath</h2>
+          <div class="menu-actions vertical">
+            <button id="btnResume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btnRetryCheckpoint" class="btn btn-secondary" type="button">Respawn at Checkpoint</button>
+            <button id="btnRestartLevel" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="btnPauseAudio" class="btn btn-ghost" type="button">Sound: On</button>
+            <button id="btnPauseToMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="levelCompleteMenu" class="overlay">
+        <div class="menu-card compact-card">
+          <img src="assets/mushrooms/carillon-bell.svg" alt="Awakened Bell" class="pixel-icon large" />
+          <p class="eyebrow">Carillon Awakened!</p>
+          <h2 id="completeTitle">First Magical Bell Restored</h2>
+          <p id="completeText" class="story-blurb"></p>
+          <div id="completeStats" class="stats-summary"></div>
+          <div class="menu-actions">
+            <button id="btnNextLevel" class="btn btn-primary" type="button">Continue to Next Realm</button>
+            <button id="btnCompleteToMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverMenu" class="overlay">
+        <div class="menu-card compact-card">
+          <p class="eyebrow danger-text">The Spores Faded</p>
+          <h2>Guardian Fallen</h2>
+          <p id="gameOverText" class="story-blurb">
+            The forest awaits your melody. Rise again from your last lantern checkpoint or retry the realm.
+          </p>
+          <div class="menu-actions">
+            <button id="btnGameOverCheckpoint" class="btn btn-primary" type="button">Retry from Checkpoint</button>
+            <button id="btnGameOverRestart" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="btnGameOverMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Screen -->
+      <section id="victoryMenu" class="overlay">
+        <div class="menu-card start-card victory-card">
+          <div class="menu-emblem">
+            <img src="assets/mushrooms/carillon-bell.svg" alt="Bell" class="pixel-icon" />
+            <img src="assets/player/forest-guardian.svg" alt="Forest Guardian" class="pixel-icon large" />
+            <img src="assets/mushrooms/magical-spore.svg" alt="Spore" class="pixel-icon" />
+          </div>
+          <p class="eyebrow victory-text">All Four Carillons Ring Again</p>
+          <h2 class="game-title">YOU WIN – FOREST RESTORED!</h2>
+          <p class="story-blurb">
+            The final harmonic chord echoes across the canopy, cleansing the toxic swamp, awakening
+            the caves, and filling the Whispering Woods with bioluminescent life once more.
+          </p>
+          <div id="victoryStats" class="stats-summary"></div>
+          <div class="menu-actions">
+            <button id="btnPlayAgain" class="btn btn-primary" type="button">Play Again</button>
+            <button id="btnVictoryMenu" class="btn btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Controls Legend Footer -->
+    <footer class="controls-bar" aria-label="Player Controls">
+      <span><kbd>A</kbd> / <kbd>←</kbd> Left</span>
+      <span><kbd>D</kbd> / <kbd>→</kbd> Right</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <span><kbd>E</kbd> Activate Bell / Rune</span>
+      <span><kbd>Esc</kbd> Pause</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
